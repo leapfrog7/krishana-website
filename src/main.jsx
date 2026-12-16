@@ -1,3 +1,6 @@
+import { Channels, ShareSite } from "./Connect";
+import { Gallery, Performances } from "./Media";
+import Modal from "./Modal";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
@@ -6,6 +9,7 @@ const sections = [
   ["home", "Home"],
   ["artist", "The Artist"],
   ["performances", "Performances"],
+  ["gallery", "Gallery"],
   ["contact", "Contact"],
 ];
 function Header({ onBook }) {
@@ -57,7 +61,12 @@ function Header({ onBook }) {
   return (
     <header ref={header} className="sticky top-0 z-3 bg-ivory">
       <div className="wrap flex items-center justify-between h-[calc(var(--header)-1px)]">
-        <a className="logo" aria-label="Krishana home" href="#home">
+        <a
+          className="logo"
+          aria-label="Krishana home"
+          href="#home"
+          onClick={() => setOpen(false)}
+        >
           <img src="assets/mark.svg" width="68" height="58" alt="" />
         </a>
         <nav id="navigation" aria-label="Main" className={open ? "open" : ""}>
@@ -166,12 +175,13 @@ function Hero({ onBook }) {
           height="1254"
         />
       </div>
-      <a className="scroll" href="#artist">
-        <svg aria-hidden="true">
-          <use href="#arrow" />
-        </svg>
-        Scroll to explore
-      </a>
+      <div
+        className="social-links flex flex-wrap items-center"
+        role="group"
+        aria-label="Connect with Krishana"
+      >
+        <Channels channels={["WhatsApp", "Instagram", "YouTube"]} />
+      </div>
     </section>
   );
 }
@@ -216,132 +226,6 @@ function Artist() {
   );
 }
 
-function Modal({ id, title, onClose, children }) {
-  const dialog = useRef(null);
-  useEffect(() => {
-    dialog.current.showModal();
-  }, []);
-  function dismissBackdrop(e) {
-    const box = e.currentTarget.getBoundingClientRect();
-    if (
-      e.clientX < box.left ||
-      e.clientX > box.right ||
-      e.clientY < box.top ||
-      e.clientY > box.bottom
-    )
-      dialog.current.close();
-  }
-  return (
-    <dialog
-      id={id}
-      ref={dialog}
-      aria-labelledby={id + "-title"}
-      onClose={onClose}
-      onClick={dismissBackdrop}
-    >
-      <div className="dialog-bar">
-        <h3 id={id + "-title"}>{title}</h3>
-        <button aria-label="Close" onClick={() => dialog.current.close()}>
-          <svg aria-hidden="true">
-            <use href="#close" />
-          </svg>
-        </button>
-      </div>
-      {children}
-    </dialog>
-  );
-}
-
-const tracks = [
-  { id: 1, title: "Evening recital", description: "Bansuri & tabla" },
-  { id: 2, title: "A quiet alap", description: "Solo bansuri" },
-  { id: 3, title: "Morning melody", description: "Chamber session" },
-];
-function Performances() {
-  const [track, setTrack] = useState(null);
-  const [error, setError] = useState(false);
-  return (
-    <>
-      <section
-        id="performances"
-        className="wrap collection"
-        aria-labelledby="collection-title"
-      >
-        <p className="label flex items-center gap-4">Watch &amp; Listen</p>
-        <h2 id="collection-title">
-          Selected <em>Performances</em>
-        </h2>
-        <div className="programme grid items-center justify-between">
-          <div className="stage">
-            <img
-              src="assets/recital.webp"
-              loading="lazy"
-              alt="Illustration of a bansuri recital with tabla accompaniment"
-              width="1672"
-              height="941"
-            />
-            <button
-              aria-label="Play Evening recital"
-              data-track="1"
-              onClick={() => setTrack(tracks[0])}
-            >
-              <span className="circle grid place-items-center rounded-full aspect-square">
-                <svg aria-hidden="true">
-                  <use href="#play" />
-                </svg>
-              </span>
-            </button>
-          </div>
-          <div className="tracks">
-            {tracks.map(({ title, description, id }, index) => (
-              <button
-                key={id}
-                data-track={id}
-                onClick={() => setTrack(tracks[index])}
-              >
-                <span>
-                  <strong>{title}</strong>
-                  {description}
-                </span>
-                <svg aria-hidden="true">
-                  <use href="#play" />
-                </svg>
-              </button>
-            ))}
-            <p className="note">
-              Demo programme with illustrative stills and synthesized audio.
-            </p>
-          </div>
-        </div>
-      </section>
-      {track && (
-        <Modal
-          id="player"
-          title={track.title}
-          onClose={() => {
-            setTrack(null);
-            setError(false);
-          }}
-        >
-          <video
-            src={"assets/sample-" + track.id + ".mp4"}
-            controls
-            autoPlay
-            playsInline
-            onError={() => setError(true)}
-            aria-label="Demo photo sequence with instrumental music"
-          />
-          <p role="status" className="note">
-            {error
-              ? "This sample is unavailable. Please try another selection."
-              : "Demo only · Illustrative stills and synthesized audio"}
-          </p>
-        </Modal>
-      )}
-    </>
-  );
-}
-
 function Contact({ type, setType }) {
   const [summary, setSummary] = useState("");
   const [status, setStatus] = useState("");
@@ -365,7 +249,9 @@ function Contact({ type, setType }) {
     setSummary(
       [
         type + " enquiry",
-        "From " + data.name.trim() + " <" + data.email + ">",
+        "From " +
+          data.name.trim() +
+          (data.email ? " <" + data.email + ">" : ""),
         data.date && "Preferred date: " + data.date,
         data.location.trim() && "Location: " + data.location.trim(),
       ]
@@ -399,14 +285,20 @@ function Contact({ type, setType }) {
               Bookings &amp; <em>consultations</em>
             </h2>
             <p>
-              For a concert or private gathering, share the occasion, venue and
-              preferred date. For a consultation, let us know what you’d like to
-              discuss.
+              {consultation
+                ? "Tell us what you’d like to discuss and when you’re free."
+                : "Planning a recital, festival or private gathering? Share your date and venue, even if they’re tentative."}
             </p>
-            <p className="address">bookings@example.com</p>
+            <div
+              className="direct-links flex flex-wrap items-center"
+              role="group"
+              aria-label="Quick enquiry"
+            >
+              <Channels channels={["WhatsApp", "Email"]} type={type} />
+            </div>
             <p className="note">
-              Demo address. You can preview and copy your enquiry here. Nothing
-              will be sent.
+              Demo only. You can copy a quick message or prepare a detailed
+              enquiry. Nothing will be sent.
             </p>
           </div>
           <form
@@ -436,12 +328,11 @@ function Contact({ type, setType }) {
               />
             </label>
             <label>
-              Email address
+              Email address <small>(optional)</small>
               <input
                 name="email"
                 type="email"
                 autoComplete="email"
-                required
                 maxLength="254"
               />
             </label>
@@ -488,6 +379,11 @@ function Contact({ type, setType }) {
             {status}
           </p>
           <div className="actions flex items-center flex-wrap">
+            <Channels
+              channels={["WhatsApp", "Email"]}
+              connectedOnly
+              message={summary}
+            />
             <button className="button dark" id="copy" onClick={copy}>
               Copy enquiry
             </button>
@@ -541,11 +437,13 @@ function App() {
         <Hero onBook={book} />
         <Artist />
         <Performances />
+        <Gallery />
         <Contact type={type} setType={setType} />
       </main>
       <footer className="wrap">
         <img src="assets/mark.svg" width="50" height="44" alt="" />
         <span>© Krishana</span>
+        <ShareSite />
         <a href="#home">
           Back to top{" "}
           <svg aria-hidden="true">
