@@ -2,38 +2,7 @@ import { useRef, useState } from "react";
 import Modal from "./Modal";
 import { PhotoViewer, Player } from "./Media";
 
-// Only public, artist-approved destinations belong here. Empty fields use local previews.
-const contacts = {
-  whatsAppDigits: "",
-  email: "",
-  instagramUrl: "",
-  youtubeUrl: "",
-};
-
-function channelUrl(channel, message) {
-  switch (channel) {
-    case "WhatsApp":
-      return (
-        contacts.whatsAppDigits &&
-        "https://wa.me/" +
-          contacts.whatsAppDigits +
-          "?text=" +
-          encodeURIComponent(message)
-      );
-    case "Email":
-      return (
-        contacts.email &&
-        "mailto:" +
-          contacts.email +
-          "?subject=Enquiry%20for%20Krishana&body=" +
-          encodeURIComponent(message)
-      );
-    case "Instagram":
-      return contacts.instagramUrl;
-    case "YouTube":
-      return contacts.youtubeUrl;
-  }
-}
+import { channelUrl } from "./programme";
 
 const icons = {
   WhatsApp: (

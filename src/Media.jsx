@@ -1,11 +1,9 @@
 import { useRef, useState } from "react";
+import { Concerts } from "./Organisers";
 import Modal from "./Modal";
 
-const tracks = [
-  { id: 1, title: "Evening recital", description: "Bansuri & tabla" },
-  { id: 2, title: "A quiet alap", description: "Solo bansuri" },
-  { id: 3, title: "Morning melody", description: "Chamber session" },
-];
+import { tracks } from "./programme";
+
 export function Performances() {
   const [track, setTrack] = useState(null);
 
@@ -30,8 +28,8 @@ export function Performances() {
               height="941"
             />
             <button
-              aria-label="Play Evening recital"
-              data-track="1"
+              aria-label={"Play " + tracks[0].title}
+              data-track={tracks[0].id}
               onClick={() => setTrack(tracks[0])}
             >
               <span className="circle grid place-items-center rounded-full aspect-square">
@@ -57,11 +55,14 @@ export function Performances() {
                 </svg>
               </button>
             ))}
-            <p className="note">
-              Demo programme with illustrative stills and synthesized audio.
-            </p>
+            {tracks.some((track) => track.demo) && (
+              <p className="note">
+                Demo clips use illustrative stills and synthesized audio.
+              </p>
+            )}
           </div>
         </div>
+        <Concerts />
       </section>
       {track && <Player track={track} onClose={() => setTrack(null)} />}
     </>
@@ -77,21 +78,25 @@ export function Player({ track = tracks[0], socialPreview = false, onClose }) {
       onClose={onClose}
     >
       <video
-        src={"assets/sample-" + track.id + ".mp4"}
+        src={track.src}
         controls
         autoPlay
         playsInline
         onError={() => setError(true)}
         aria-label={
-          track.title + " · Demo photo sequence with instrumental music"
+          track.demo
+            ? track.title + " · Demo photo sequence with instrumental music"
+            : track.title
         }
       />
       <div className="player-caption">
         <p role="status" className="note">
           {socialPreview && "YouTube isn’t connected. "}
           {error
-            ? "This sample is unavailable. Please try another selection."
-            : "Demo only · Illustrative stills and synthesized audio"}
+            ? "This video is unavailable. Please try another selection."
+            : track.demo
+              ? "Demo only · Illustrative stills and synthesized audio"
+              : track.description}
         </p>
         <a
           className="text-link"

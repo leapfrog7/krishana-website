@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node tests/preview.cjs"
+    "press-kit": "node scripts/press-kit.mjs",
+    "test": "node --test tests/programme.test.js && node tests/preview.cjs"
   },
   "dependencies": {
     "react": "^19.3.1",

@@ -1,3 +1,5 @@
+import { Biography, Organisers, BookingQuestions } from "./Organisers";
+import { formats, biography } from "./programme";
 import { Channels, ShareSite } from "./Connect";
 import { Gallery, Performances } from "./Media";
 import Modal from "./Modal";
@@ -10,6 +12,7 @@ const sections = [
   ["artist", "The Artist"],
   ["performances", "Performances"],
   ["gallery", "Gallery"],
+  ["organisers", "For organisers"],
   ["contact", "Contact"],
 ];
 function Header({ onBook }) {
@@ -205,28 +208,24 @@ function Artist() {
           <h2 id="artist-title">
             Krishana <em>&amp; the bansuri</em>
           </h2>
-          <p>
-            Krishana is a Hindustani classical musician whose instrument is the
-            bansuri, a flute made from a single length of bamboo.
-          </p>
-          <p>
-            Listen for the way a single breath can carry a note into the next.
-            In the unhurried opening of a raga, these small turns of pitch begin
-            to reveal the character of the music.
-          </p>
-          <a href="#performances" className="text-link">
-            Explore the music{" "}
-            <svg aria-hidden="true">
-              <use href="#arrow" />
-            </svg>
-          </a>
+          <p>{biography[0]}</p>
+          <p>{biography[1]}</p>
+          <div className="profile-links flex flex-wrap items-center">
+            <a href="#performances" className="text-link">
+              Explore the music{" "}
+              <svg aria-hidden="true">
+                <use href="#arrow" />
+              </svg>
+            </a>
+            <Biography />
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-function Contact({ type, setType }) {
+function Contact({ type, setType, format, setFormat }) {
   const [summary, setSummary] = useState("");
   const [status, setStatus] = useState("");
   const text = useRef(null);
@@ -249,6 +248,7 @@ function Contact({ type, setType }) {
     setSummary(
       [
         type + " enquiry",
+        !consultation && format && "Format: " + format,
         "From " +
           data.name.trim() +
           (data.email ? " <" + data.email + ">" : ""),
@@ -294,7 +294,17 @@ function Contact({ type, setType }) {
               role="group"
               aria-label="Quick enquiry"
             >
-              <Channels channels={["WhatsApp", "Email"]} type={type} />
+              <Channels
+                channels={["WhatsApp", "Email"]}
+                type={type}
+                message={
+                  !consultation && format
+                    ? "Hello Krishana, I’d like to enquire about your availability for a " +
+                      format.toLowerCase() +
+                      "."
+                    : undefined
+                }
+              />
             </div>
             <p className="note">
               Demo only. You can copy a quick message or prepare a detailed
@@ -306,7 +316,7 @@ function Contact({ type, setType }) {
             onSubmit={preview}
             className="grid grid-cols-1 min-[901px]:grid-cols-2 gap-[30px] max-[901px]:gap-x-[18px] max-[901px]:gap-y-6"
           >
-            <label className="col-span-full">
+            <label className={consultation ? "col-span-full" : ""}>
               Enquiry type
               <select
                 name="type"
@@ -317,6 +327,21 @@ function Contact({ type, setType }) {
                 <option>Consultation</option>
               </select>
             </label>
+            {!consultation && (
+              <label>
+                Performance format
+                <select
+                  name="format"
+                  value={format}
+                  onChange={(event) => setFormat(event.target.value)}
+                >
+                  <option value="">Open to suggestions</option>
+                  {formats.map((option) => (
+                    <option key={option.name}>{option.name}</option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label>
               Your name
               <input
@@ -369,6 +394,7 @@ function Contact({ type, setType }) {
             </button>
           </form>
         </div>
+        <BookingQuestions />
       </section>
       {summary && (
         <Modal id="draft" title="Your enquiry" onClose={() => setSummary("")}>
@@ -401,8 +427,24 @@ function Contact({ type, setType }) {
 }
 
 function App() {
+  // On a fresh visit the browser can resolve the fragment before React mounts.
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash) return;
+    const target = document.getElementById(hash.slice(1));
+    if (target?.tagName !== "SECTION") return;
+    document.fonts.ready.then(() => {
+      if (window.location.hash === hash)
+        target.scrollIntoView({ behavior: "instant" });
+    });
+  }, []);
   const [type, setType] = useState("Live performance");
+  const [format, setFormat] = useState("");
   const book = () => setType("Live performance");
+  function enquire(selection) {
+    setFormat(selection);
+    book();
+  }
   return (
     <>
       <svg
@@ -438,7 +480,13 @@ function App() {
         <Artist />
         <Performances />
         <Gallery />
-        <Contact type={type} setType={setType} />
+        <Organisers onEnquire={enquire} />
+        <Contact
+          type={type}
+          setType={setType}
+          format={format}
+          setFormat={setFormat}
+        />
       </main>
       <footer className="wrap">
         <img src="assets/mark.svg" width="50" height="44" alt="" />

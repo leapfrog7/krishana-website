@@ -27,7 +27,21 @@ async function preview(browser, width) {
       },
     });
   });
-  await page.goto(origin);
+  const entry = new URL(origin);
+  entry.hash = width <= 390 ? "contact" : "organisers";
+  await page.goto(entry.href);
+  await page.waitForFunction((hash) => {
+    const section = document.querySelector(hash);
+    return (
+      section &&
+      Math.abs(
+        section.getBoundingClientRect().top -
+          document.querySelector("header").getBoundingClientRect().bottom,
+      ) < 2
+    );
+  }, entry.hash);
+  await page.click(".logo");
+  await page.waitForURL("**#home");
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all(
@@ -83,7 +97,17 @@ async function preview(browser, width) {
   await page.click('#player a[href="#contact"]');
   await page.waitForURL("**#contact");
   await page.waitForSelector("dialog", { state: "detached" });
-  await page.click(".bio .text-link");
+  await page.getByRole("button", { name: "Read biography" }).click();
+  await page.click("#biography .dark");
+  await page.waitForFunction(() =>
+    window.copied.includes("Krishana is a Hindustani"),
+  );
+  assert.equal(
+    await page.getAttribute("#biography a", "href"),
+    "assets/krishana-press-kit.pdf",
+  );
+  await closeDialog();
+  await page.click(".bio a[href='#performances']");
   await page.waitForURL("**#performances");
   for (const button of await page.locator("[data-track]").all()) {
     await button.click();
@@ -137,6 +161,43 @@ async function preview(browser, width) {
   });
   assert.match(await page.innerText("#viewer .photo-nav"), /The flute case/);
   await closeDialog();
+  if (width <= 900) await page.click(".menu");
+  await page.click("nav a[href='#organisers']");
+  await page.waitForURL("**#organisers");
+  if (width === 1440 || width === 390) {
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.click(".kit .press-download"),
+    ]);
+    assert.equal(download.suggestedFilename(), "Krishana-Press-Kit.pdf");
+    const bytes = require("node:fs").readFileSync(await download.path());
+    assert.equal(bytes.subarray(0, 5).toString(), "%PDF-");
+    await download.delete();
+  }
+  const organiser = page.locator("#organisers");
+  assert.equal(
+    await organiser.getByRole("radio", { name: "Recital" }).isChecked(),
+    true,
+  );
+  await organiser.getByRole("radio", { name: "Recital" }).focus();
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await page.innerText(".format-copy h3"), "Festival set");
+  await page.click('#organisers a[href="#contact"]');
+  await page.waitForURL("**#contact");
+  assert.equal(await page.inputValue('[name="format"]'), "Festival set");
+  await page.click('.direct-links [aria-label="WhatsApp preview"]');
+  assert.match(await page.inputValue("#quick textarea"), /festival set/);
+  await closeDialog();
+  await page.click('#concerts a[href="#organisers"]');
+  await page.waitForURL("**#organisers");
+  await page.getByText("Baithak", { exact: true }).click();
+  await page.click('#organisers a[href="#contact"]');
+  assert.equal(await page.inputValue('[name="format"]'), "Private baithak");
+  for (const summary of await page.locator(".questions summary").all()) {
+    await summary.click();
+    assert.equal(await summary.evaluate((node) => node.parentNode.open), true);
+    await summary.click();
+  }
   await page.click("header [data-book]");
   await page.waitForURL("**#contact");
   await page.click("form button");
@@ -158,8 +219,10 @@ async function preview(browser, width) {
     await page.innerText("#summary"),
     /Live performance enquiry[\s\S]*<friends>/,
   );
+  assert.match(await page.innerText("#summary"), /Format: Private baithak/);
   await page.click("#draft .text-link");
-  await page.selectOption("select", "Consultation");
+  await page.selectOption('select[name="type"]', "Consultation");
+  assert.equal(await page.locator('[name="format"]').count(), 0);
   assert.match(await page.innerText("#details"), /discuss/);
   await page.click('.direct-links [aria-label="Email preview"]');
   assert.match(await page.inputValue("#quick textarea"), /consultation/);
@@ -168,7 +231,7 @@ async function preview(browser, width) {
   await page.fill('[name="message"]', "A question about the programme");
   await page.click("form button");
   assert.match(await page.innerText("#summary"), /Consultation enquiry/);
-  assert.doesNotMatch(await page.innerText("#summary"), /<>/);
+  assert.doesNotMatch(await page.innerText("#summary"), /<>|Format:|baithak/);
 
   await page.click("#copy");
   assert.equal(
@@ -177,7 +240,10 @@ async function preview(browser, width) {
   );
   await page.keyboard.press("Escape");
   await page.click(".intro [data-book]");
-  assert.equal(await page.inputValue("select"), "Live performance");
+  assert.equal(
+    await page.inputValue('select[name="type"]'),
+    "Live performance",
+  );
   await page.click(".share-site");
   const link = await page.inputValue("#share input");
   const shared = new URL(await page.getAttribute("#share a", "href"));

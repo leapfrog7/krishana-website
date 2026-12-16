@@ -1,30 +1,38 @@
 # Krishana
 
-[Live site](https://leapfrog7.github.io/krishana-website/) · [Desktop preview](previews/desktop.jpg) · [Mobile preview](previews/mobile.jpg)
+[Live site](https://leapfrog7.github.io/krishana-website/) · [For organisers](https://leapfrog7.github.io/krishana-website/#organisers) · [Press kit PDF](https://leapfrog7.github.io/krishana-website/assets/krishana-press-kit.pdf) · [Desktop](previews/desktop.jpg) · [Mobile](previews/mobile.jpg)
 
-React 19, Tailwind CSS 4 and Vite. The public site is a frontend demo. The photo gallery uses generated illustrations and the performance samples combine stills with synthesized audio.
+React 19, Tailwind CSS 4 and Vite. The public site is a frontend demo. Its gallery uses generated illustrations and the samples combine stills with synthesized audio.
 
 ## Visitor experience
 
-- Visitors can open a short WhatsApp draft from the first screen. The booking section offers WhatsApp and email drafts or a detailed enquiry for performances and consultations. The demo lets visitors edit and copy text. It sends and stores nothing on a server.
-- The Instagram and YouTube buttons open local previews. The gallery supports swiping, arrow keys and previous/next buttons. The video player links directly to enquiries.
-- The footer offers a share link for WhatsApp and a copy option. Only the page title and clean website URL go into the WhatsApp link. Visitors select their own recipient.
+- Review or copy the draft biography in The Artist. The two-page preview press kit includes a shorter profile, programme ideas, links to the site and a venue checklist.
+- Compare a recital, festival set or private baithak in For organisers. The enquiry link selects that format for the full form and quick messages. Switching to a consultation leaves performance details out of the draft.
+- The form lets visitors preview, edit and copy text. There is no submission service, availability check or reservation. Booking questions appear below the form.
+- Blank contact settings open local WhatsApp, email, Instagram and YouTube previews. The footer shares the site through WhatsApp without including enquiry details.
 
-## Launch priorities
+## Preparing the artist edition
 
-1. Add public contact details with the artist’s approval. In `src/Connect.jsx`, set `whatsAppDigits` to a dedicated booking number including country code, digits only. Set `email` to the booking address and use full HTTPS profile URLs for `instagramUrl` and `youtubeUrl`. Each blank field stays in preview mode. All values become public. Review the demo wording and test each destination before announcing it.
-2. Replace the images and MP4s in `public/assets`. Update captions, alt text, programme details and demo notices in `src/Media.jsx` and `src/main.jsx`. Check the homepage portrait and gallery crops. Update `share.jpg`, the metadata in `index.html` and both screenshots. Lift the search indexing restriction only when the artist edition is approved.
-3. Add an organiser's press kit once approved materials are available. Include a short biography, credited high-resolution photos, live excerpts and stage requirements. Publish upcoming appearances only with confirmed dates and venues.
-4. For backend delivery, use the form in `Contact` in `src/main.jsx`. Require a reply method for actual submissions, validate on the server, limit spam, and keep the draft available on failure. Acknowledge receipt only after server confirmation. A received enquiry does not reserve a date.
+Edit `src/programme.js` with approved public information only. Anyone can read the repository and the frontend bundle.
 
-## Development
+- Set `contacts.whatsAppDigits` to the public business number including country code, digits only. The direct link opens a prefilled WhatsApp conversation for the visitor to review. Set `email`, `instagramUrl` and `youtubeUrl` for other channels. No messaging API or secret is required. Review demo notices and test the destinations before launch.
+- Replace the biography and review the format descriptions and booking answers. The sample text makes no commitments about availability, fees, accompaniment or duration.
+- Set each recording’s `src` in `tracks` to an approved MP4, update its title and description and remove its demo flag. Keep a featured recording first. Update gallery images and descriptions in `src/Media.jsx`, the homepage and the press kit. Replace `public/assets/share.jpg` and confirm link metadata in `index.html`. Leave indexing disabled until the artist edition is approved.
+- Add only approved public dates to `concerts`. Each entry needs `confirmed: true`, `city`, `venue` and `startsAt` in ISO 8601 with UTC offset. Optional fields are `timeZone` (IANA name, defaults to Asia/Kolkata) and `detailsUrl` (HTTPS). The list shows future performances in chronological order at page load. Keep private planning data out of this file.
+- Run `npm run press-kit` after changing copy or photography. This uses Playwright Chromium to regenerate the PDF and its cover in `public/assets`. Inspect both pages, check the links and commit the regenerated files. The layout and public URLs are in `scripts/press-kit.html`. The normal production build uses the checked-in PDF.
+
+## Development and testing
 
 Use Node 22.12 or newer. Run `npm ci` followed by `npm run dev`. Run `npm run build` for a production build in `dist/`, then `npm run preview` to serve it.
 
-With the preview server running at http://127.0.0.1:4173, run `npx playwright install chromium` and `npm test` in a separate terminal. Optionally set `CHROMIUM_PATH` to an existing Chromium executable or `SITE_URL` to a hosted build. These tests cover the demo settings, simulate clipboard writes and inspect the share destination without sending messages. Update the demo assertions when real destinations are enabled.
+With the preview server running at http://127.0.0.1:4173, run `npx playwright install chromium` and `npm test` in a separate terminal. Optionally set `CHROMIUM_PATH` to an existing Chromium executable or `SITE_URL` to a hosted build. Tests check concert filtering, contact links and browser behaviour at four viewport widths. They simulate clipboard writes and inspect the share destination without sending messages. Update the demo assertions when real destinations are enabled.
 
 ## GitHub Pages
 
-The React source is on `main`. The site is served from the root of `gh-pages`. Build with `npm run build -- --base=/krishana-website/` and publish the contents of `dist/` together with an empty `.nojekyll` file to the deployment branch. Changes to `main` alone do not update the live site.
+Source is on `main`. Build with `npm run build -- --base=/krishana-website/` and publish the contents of `dist/` together with an empty `.nojekyll` file to the root of `gh-pages`. Changes to `main` alone do not update the live site.
 
-Cormorant Garamond and Manrope are bundled under the SIL Open Font License. License files are in `public/assets/fonts`.
+## Later backend work
+
+For actual submissions, require a reply method, validate on the server, limit spam and preserve drafts if delivery fails. Confirm receipt only after server acknowledgement. Booking management and content editing will need separate access controls.
+
+Cormorant Garamond and Manrope are bundled under the SIL Open Font License. License files are in public/assets/fonts.
