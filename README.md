@@ -2,29 +2,22 @@
 
 [Desktop preview](previews/desktop.jpg) · [Mobile preview](previews/mobile.jpg)
 
-Open `index.html` in a browser. The page, media and fonts work locally without a build or a server.
+React 19 frontend using Tailwind CSS 4 and Vite. All fonts, images and video samples are local. This project has no backend. The enquiry form validates and previews information in the browser and offers a copy button. It sends no requests.
 
-## Draft status
+## Run locally
 
-This private design preview uses generated illustrations of a fictional musician. The three 12-second videos combine these stills with synthesized sample melodies. All programme titles and contact information are illustrative. The form validates, previews and copies a booking or consultation enquiry locally. It has no delivery service.
+Use Node 22.12 or newer and run `npm ci` followed by `npm run dev`.
+Run `npm run build` for a static production build in `dist/`. Use `npm run preview` to serve that build locally.
 
-## Preparing the artist edition
+## Check the production build
 
-- Replace `assets/portrait.webp`, `bansuri.webp` and `recital.webp` with approved images. Check the portrait crop at phone and desktop widths and update the image descriptions.
-- Replace `assets/sample-1.mp4` through `sample-3.mp4` with the approved recordings. Update the programme titles, player descriptions and demo notices in `index.html` and `main.js`.
-- Confirm the artist introduction, contact address and enquiry delivery method. Connect and test real submissions before removing the demo notice and the search indexing restriction.
-- Refresh both preview screenshots after replacing the artwork.
+With the preview server running at http://127.0.0.1:4173, run `npx playwright install chromium` and `npm test` in a separate terminal. Optionally set CHROMIUM_PATH to an existing Chromium executable or SITE_URL to a hosted build. Tests use a simulated clipboard.
 
-Cormorant Garamond and Manrope are bundled under the SIL Open Font License. Their license files are in `assets/fonts`.
+## Before the artist launch
 
-## Browser checks
+- Replace the fictional portrait, instrument and recital illustrations in `public/assets` and check image descriptions and crops.
+- Replace the three sample MP4s, which use stills and synthetic audio. Update programme details in `src/main.jsx`.
+- Confirm biography and contact details. The Contact component currently prepares a local preview. Connect the separately managed backend before offering delivery or removing demo notices.
+- Remove the search indexing restriction in index.html once approved.
 
-Use Node.js and Playwright for the optional smoke tests. Run from the repository root.
-
-```sh
-npm install --no-save --package-lock=false playwright
-npx playwright install chromium
-node tests/preview.cjs
-```
-
-Set `CHROMIUM_PATH` to use an existing Chromium executable. The checks cover navigation, video playback, form validation, enquiry previews and copying at four viewport widths. Clipboard writing is simulated.
+Cormorant Garamond and Manrope are bundled under the SIL Open Font License. License files are in public/assets/fonts.

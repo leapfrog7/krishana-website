@@ -1,6 +1,6 @@
 // Run from the project root after installing Playwright and Chromium.
 const assert = require('node:assert/strict');
-const { pathToFileURL } = require('node:url');
+const origin = process.env.SITE_URL || 'http://127.0.0.1:4173';
 const { chromium } = require('playwright');
 
 async function preview(browser, width) {
@@ -8,10 +8,10 @@ async function preview(browser, width) {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => {
-    if (request.url().startsWith('http')) errors.push('Unexpected external request');
+    if (request.url().startsWith('http') && new URL(request.url()).origin !== new URL(origin).origin) errors.push('Unexpected external request');
   });
   page.setDefaultTimeout(5000);
-  await page.goto(pathToFileURL('index.html').href);
+  await page.goto(origin);
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all([...document.images].map(img => {
@@ -38,7 +38,7 @@ async function preview(browser, width) {
     await page.waitForFunction(() => document.querySelector('video').currentTime > 0.1);
     assert.ok(await page.locator('video').evaluate(video => video.videoWidth > 0));
     await page.keyboard.press('Escape');
-    await page.waitForFunction(() => !document.querySelector('video').hasAttribute('src'));
+    await page.waitForFunction(() => !document.querySelector('video')?.hasAttribute('src'));
   }
 
   await page.click('header [data-book]');
