@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Krishana — Hindustani Classical Bansuri Artist</title>
+  <meta name="description" content="Explore Krishana’s music on the bansuri and enquire about live performances and consultations.">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="preload" href="assets/fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="play" viewBox="0 0 20 20"><path d="M5 2 18 10 5 18Z" fill="currentColor"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m4 4 16 16M20 4 4 20" stroke="currentColor" stroke-width="1.4"/></symbol>
+  </svg>
+  <a class="skip" href="#home">Skip to content</a>
+  <header>
+    <div class="wrap bar">
+      <a class="logo" aria-label="Krishana home" href="#home"><img src="assets/mark.svg" width="68" height="58" alt=""></a>
+      <nav id="navigation" aria-label="Main">
+        <a href="#home" aria-current="location">Home</a>
+        <a href="#artist">The Artist</a>
+        <a href="#performances">Performances</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <a class="button outline" href="#contact" data-book>Book a Performance <svg class="diagonal" aria-hidden="true"><use href="#arrow"/></svg></a>
+      <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navigation"><span></span><span></span></button>
+    </div>
+  </header>
+  <main>
+    <section id="home" class="wrap hero" aria-labelledby="name">
+      <div class="intro">
+        <p class="label">Hindustani Classical Bansuri Artist</p>
+        <h1 id="name">Krishana</h1>
+        <svg class="flute" viewBox="0 0 216 18" fill="none" stroke="currentColor" aria-hidden="true">
+          <rect x="1" y="3" width="214" height="12" rx="1.5"/>
+          <path d="M1 12.5h214M3 5h212" opacity=".48"/>
+          <path stroke-width="2" d="M5 3v12m4-12v12m5-12v12m21-12v12m4-12v12m120-12v12m4-12v12m36-12v12m5-12v12m6-12v12"/>
+          <path stroke-width="4" stroke-linecap="round" stroke-dasharray="1 13" d="M71 8h73"/>
+          <ellipse cx="185" cy="8" rx="4" ry="2.4" fill="currentColor"/>
+        </svg>
+        <p class="tagline">Where Breath Becomes Melody</p>
+        <div class="actions">
+          <a class="button dark" href="#contact" data-book>Book a Performance <svg class="diagonal" aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="listen" href="#performances"><span class="circle"><svg aria-hidden="true"><use href="#play"/></svg></span>Watch &amp; Listen</a>
+        </div>
+      </div>
+      <div class="portrait">
+        <img fetchpriority="high" src="assets/portrait.webp" alt="Illustrative portrait of a musician playing a bamboo bansuri with his eyes closed" width="1254" height="1254">
+      </div>
+      <a class="scroll" href="#artist"><svg aria-hidden="true"><use href="#arrow"/></svg>Scroll to explore</a>
+    </section>
+    <section id="artist" aria-labelledby="artist-title">
+      <div class="wrap bio">
+        <img src="assets/bansuri.webp" loading="lazy" width="1536" height="1024" alt="Detail of the bamboo grain and thread bindings of a bansuri">
+        <div>
+          <p class="label">The Artist</p>
+          <h2 id="artist-title">Krishana <em>&amp; the bansuri</em></h2>
+          <p>Krishana is a Hindustani classical musician whose instrument is the bansuri, a flute made from a single length of bamboo.</p>
+          <p>Listen for the way a single breath can carry a note into the next. In the unhurried opening of a raga, these small turns of pitch begin to reveal the character of the music.</p>
+          <a href="#performances" class="text-link">Explore the music <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+    </section>
+    <section id="performances" class="wrap collection" aria-labelledby="collection-title">
+      <p class="label">Watch &amp; Listen</p>
+      <h2 id="collection-title">Selected <em>Performances</em></h2>
+      <div class="programme">
+        <div class="stage">
+          <img src="assets/recital.webp" loading="lazy" alt="Illustration of a bansuri recital with tabla accompaniment" width="1672" height="941">
+          <button aria-label="Play Evening recital" data-track="1"><span class="circle"><svg aria-hidden="true"><use href="#play"/></svg></span></button>
+        </div>
+        <div class="tracks">
+          <button data-track="1"><span><strong>Evening recital</strong>Bansuri &amp; tabla</span><svg aria-hidden="true"><use href="#play"/></svg></button>
+          <button data-track="2"><span><strong>A quiet alap</strong>Solo bansuri</span><svg aria-hidden="true"><use href="#play"/></svg></button>
+          <button data-track="3"><span><strong>Morning melody</strong>Chamber session</span><svg aria-hidden="true"><use href="#play"/></svg></button>
+          <p class="note">Demo programme with illustrative stills and synthesized audio.</p>
+        </div>
+      </div>
+    </section>
+    <section id="contact" aria-labelledby="contact-title">
+      <div class="wrap enquiries">
+        <div>
+          <p class="label">Contact</p>
+          <h2 id="contact-title">Bookings &amp; <em>consultations</em></h2>
+          <p>For a concert or private gathering, share the occasion, venue and preferred date. For a consultation, let us know what you’d like to discuss.</p>
+          <p class="address">bookings@example.com</p>
+          <p class="note">Demo address. You can preview and copy your enquiry here. Nothing will be sent.</p>
+        </div>
+        <form id="enquiry" method="dialog">
+          <label class="full">Enquiry type
+            <select name="type"><option>Live performance</option><option>Consultation</option></select>
+          </label>
+          <label>Your name<input name="name" autocomplete="name" required maxlength="100" pattern=".*\S.*"></label>
+          <label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+          <label>Preferred date <small>(optional)</small><input type="date" name="date"></label>
+          <label><span id="place">City or venue</span> <small>(optional)</small><input name="location" maxlength="160"></label>
+          <label class="full"><span id="details">Tell us about the event</span><textarea name="message" rows="3" maxlength="2000" required></textarea></label>
+          <button type="submit" class="button dark full">Preview enquiry <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <img src="assets/mark.svg" width="50" height="44" alt="">
+    <span>© Krishana</span>
+    <a href="#home">Back to top <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  </footer>
+  <dialog id="player" aria-labelledby="track-name">
+    <div class="dialog-bar"><h3 id="track-name"></h3><button aria-label="Close player" data-close><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+    <video controls playsinline aria-label="Demo photo sequence with instrumental music"></video>
+    <p class="note" role="status"></p>
+  </dialog>
+  <dialog id="draft" aria-labelledby="draft-title">
+    <div class="dialog-bar"><h3 id="draft-title">Your enquiry</h3><button aria-label="Close preview" data-close><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+    <p id="summary"></p>
+    <p class="note" role="status"></p>
+    <div class="actions">
+      <button class="button dark" id="copy">Copy enquiry</button>
+      <button class="text-link" data-close>Edit details</button>
+    </div>
+  </dialog>
+</body>
+</html>
